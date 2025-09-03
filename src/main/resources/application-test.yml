@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: artist-brand-deals-api
+  
+  profiles:
+    active: test
+  
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/auth
+          jwk-set-uri: http://localhost:8080/auth/.well-known/jwks.json
+
+# Test Configuration
+app:
+  aws:
+    region: us-east-1
+    dynamodb:
+      endpoint: http://localhost:8000
+      table-prefix: test-
+    s3:
+      endpoint: http://localhost:9000
+      bucket-prefix: test-
+    bedrock:
+      enabled: false
+      mock: true
+    sagemaker:
+      enabled: false
+      mock: true
+    ses:
+      enabled: false
+      mock: true
+  
+  security:
+    jwt:
+      secret: test-secret-key-for-testing-only
+      expiration: 3600000 # 1 hour
+  
+  features:
+    brand-fit:
+      enabled: true
+      mock-scoring: true
+    creative-generation:
+      enabled: true
+      mock-lyrics: true
+      mock-toplines: true
+    pdf-generation:
+      enabled: true
+      mock-templates: true
+
+# Logging
+logging:
+  level:
+    com.app: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    software.amazon.awssdk: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# Server
+server:
+  port: 0 # Random port for tests
+
+# TestContainers
+testcontainers:
+  localstack:
+    image: localstack/localstack:latest
+    environment:
+      SERVICES: dynamodb,s3,ses,secretsmanager
+      DEFAULT_REGION: us-east-1
+      DEBUG: 1
+    ports:
+      - "8000:4566" # DynamoDB
+      - "9000:4566" # S3
+      - "4579:4566" # SES
+      - "4584:4566" # Secrets Manager
+
